@@ -1,0 +1,42 @@
+{
+  "name": "crimson",
+  "productName": "Crimson",
+  "version": "1.0.0",
+  "description": "Crimson — Windows AI desktop computer-use overlay powered by DeepSeek Harness CUA and Nemotron-VL + Gemini.",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && electron .",
+    "test:cua": "npm run build && node dist/test/cua_smoke.js",
+    "dist:win": "npm run build && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.techcho.crimson",
+    "productName": "Crimson",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "src/renderer/**/*",
+      "assets/crimson.png",
+      "assets/crimson.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "assets/crimson.ico"
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "dotenv": "^16.4.7",
+    "openai": "^4.96.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "electron": "^35.2.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.8.3"
+  }
+}

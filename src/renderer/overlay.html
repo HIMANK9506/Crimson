@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title></title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', system-ui, sans-serif; }
+  html, body {
+    margin: 0; padding: 0; width: 100vw; height: 100vh;
+    background: transparent; overflow: hidden; pointer-events: none;
+  }
+
+  /* Glowing Crimson-Ruby Gradient Spotlight Ring */
+  #spotlight {
+    position: fixed; display: none; border-radius: 9999px;
+    border: 1.5px solid rgba(239, 68, 68, 0.88);
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.22) 0%, rgba(220, 38, 38, 0.10) 58%, rgba(190, 18, 60, 0.04) 100%);
+    box-shadow:
+      0 0 0 4px rgba(239, 68, 68, 0.18),
+      0 0 22px rgba(239, 68, 68, 0.38),
+      0 0 32px rgba(190, 18, 60, 0.24);
+    transition: all 0.15s ease-out;
+  }
+
+  /* Dark Obsidian + Crimson Guide Callout Card */
+  #guideCard {
+    position: fixed; display: none; max-width: 240px;
+    background: rgba(16, 12, 14, 0.92); color: #fff1f2;
+    border-radius: 24px; padding: 10px 14px;
+    font-size: 12.5px; font-weight: 500; line-height: 1.35;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(239, 68, 68, 0.45);
+    z-index: 40;
+  }
+  #guideArrow {
+    position: fixed; display: none; z-index: 39;
+    filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.32));
+  }
+
+  /* Glossy Crimson AI Cursor with Radial Halo */
+  #aiCursor {
+    position: fixed; display: none; left: 50vw; top: 50vh;
+    transform: translate(-4px, -3px);
+    transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    filter:
+      drop-shadow(0 0 8px rgba(239, 68, 68, 0.88))
+      drop-shadow(0 0 16px rgba(190, 18, 60, 0.56))
+      drop-shadow(0 3px 6px rgba(15, 23, 42, 0.30));
+    z-index: 60;
+  }
+
+  /* Dark Obsidian + Crimson "Tab to confirm" Pill */
+  #confirmTag {
+    position: fixed; display: none;
+    background: rgba(16, 12, 14, 0.92); color: #fff1f2;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(239, 68, 68, 0.50);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.40), 0 0 16px rgba(220, 38, 38, 0.25);
+    border-radius: 9999px; padding: 6px 12px;
+    font-size: 12px; font-weight: 500;
+    align-items: center; gap: 7px; white-space: nowrap;
+    z-index: 65;
+  }
+  .ring-dot {
+    width: 11px; height: 11px; border-radius: 9999px;
+    border: 1.8px solid #fb7185; display: inline-block;
+  }
+
+  /* Center Translucent Crimson-Obsidian Circular Pause Badge (||) */
+  #pauseBadge {
+    position: fixed; inset: 0; display: none;
+    align-items: center; justify-content: center; z-index: 45;
+  }
+  .pause-circle {
+    width: 56px; height: 56px; border-radius: 9999px;
+    background: rgba(24, 10, 14, 0.64);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(239, 68, 68, 0.48);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.40),
+      0 0 22px rgba(220, 38, 38, 0.26),
+      inset 0 1px 0 rgba(253, 186, 116, 0.35);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pause-bar { width: 5px; height: 20px; border-radius: 9999px; background: #fff1f2; }
+
+  .ripple {
+    position: fixed; width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #ef4444; transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.9; pointer-events: none; z-index: 55;
+    animation: rippleOut 0.45s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <div id="spotlight"></div>
+  <svg id="guideArrow" width="44" height="24" viewBox="0 0 44 24" fill="none">
+    <path d="M2 12 C 14 11, 26 12, 39 12 M 31 5 L 40 12 L 31 19" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div id="guideCard"></div>
+
+  <div id="confirmTag"><span class="ring-dot"></span><span id="confirmTagText">Tab to confirm</span></div>
+
+  <div id="aiCursor">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="skydive-cursor-sheen" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+          <stop offset="55%" stop-color="#FFE4E6" stop-opacity="0.90"/>
+          <stop offset="100%" stop-color="#FCA5A5" stop-opacity="0.82"/>
+        </linearGradient>
+      </defs>
+      <path d="M5.5 3.2L18.8 11.4C19.6 11.9 19.4 13.1 18.5 13.3L12.9 14.5L10.3 19.6C9.9 20.4 8.7 20.2 8.5 19.3L4.4 4.2C4.2 3.4 4.9 2.8 5.5 3.2Z" fill="url(#skydive-cursor-sheen)" stroke="rgba(248, 113, 113, 0.95)" stroke-width="1.25" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div id="pauseBadge">
+    <div class="pause-circle">
+      <span class="pause-bar"></span>
+      <span class="pause-bar"></span>
+    </div>
+  </div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+  const spotlight = document.getElementById('spotlight');
+  const guideCard = document.getElementById('guideCard');
+  const guideArrow = document.getElementById('guideArrow');
+  const aiCursor = document.getElementById('aiCursor');
+  const confirmTag = document.getElementById('confirmTag');
+  const confirmTagText = document.getElementById('confirmTagText');
+  const pauseBadge = document.getElementById('pauseBadge');
+
+  let lastCursorX = Math.round(window.innerWidth * 0.5);
+  let lastCursorY = Math.round(window.innerHeight * 0.5);
+
+  ipcRenderer.on('highlight', (_e, box) => {
+    if (!box) {
+      spotlight.style.display = 'none';
+      guideCard.style.display = 'none';
+      guideArrow.style.display = 'none';
+      return;
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const left = (box.x / 1000) * vw;
+    const top = (box.y / 1000) * vh;
+    const w = Math.max(36, (box.w / 1000) * vw);
+    const h = Math.max(36, (box.h / 1000) * vh);
+
+    spotlight.style.left = `${left}px`;
+    spotlight.style.top = `${top}px`;
+    spotlight.style.width = `${w}px`;
+    spotlight.style.height = `${h}px`;
+    spotlight.style.borderRadius = box.shape === 'circle' ? '9999px' : '12px';
+    spotlight.style.display = 'block';
+
+    if (box.label) {
+      guideCard.textContent = box.label;
+      // Clamp callout card inside screen edges (fixes clipping seen in screen.png)
+      const cardW = 220;
+      const preferLeft = left > cardW + 64;
+      const cardLeft = preferLeft
+        ? Math.max(16, left - cardW - 50)
+        : Math.min(vw - cardW - 16, left + w + 50);
+      const cardTop = Math.max(88, Math.min(vh - 96, top + h / 2 - 22));
+      guideCard.style.left = `${cardLeft}px`;
+      guideCard.style.top = `${cardTop}px`;
+      guideCard.style.display = 'block';
+
+      guideArrow.style.left = preferLeft ? `${cardLeft + cardW + 4}px` : `${left + w + 4}px`;
+      guideArrow.style.top = `${Math.max(88, Math.min(vh - 60, top + h / 2 - 12))}px`;
+      guideArrow.style.transform = preferLeft ? 'none' : 'scaleX(-1)';
+      guideArrow.style.display = 'block';
+    } else {
+      guideCard.style.display = 'none';
+      guideArrow.style.display = 'none';
+    }
+  });
+
+  ipcRenderer.on('ai-cursor', (_e, pos) => {
+    if (!pos) {
+      aiCursor.style.display = 'none';
+      return;
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    lastCursorX = (pos.x / 1000) * vw;
+    lastCursorY = (pos.y / 1000) * vh;
+    aiCursor.style.display = 'block';
+    aiCursor.style.left = `${lastCursorX}px`;
+    aiCursor.style.top = `${lastCursorY}px`;
+    if (pos.click) {
+      const r = document.createElement('div');
+      r.className = 'ripple';
+      r.style.left = `${lastCursorX}px`;
+      r.style.top = `${lastCursorY}px`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 500);
+    }
+  });
+
+  ipcRenderer.on('pause-confirm', (_e, payload) => {
+    if (!payload) {
+      pauseBadge.style.display = 'none';
+      confirmTag.style.display = 'none';
+      return;
+    }
+    pauseBadge.style.display = 'flex';
+    confirmTagText.textContent = payload.label || 'Tab to confirm';
+    const tagX = Math.max(16, Math.min(window.innerWidth - 210, lastCursorX - 80));
+    const tagY = Math.max(90, lastCursorY - 46);
+    confirmTag.style.left = `${tagX}px`;
+    confirmTag.style.top = `${tagY}px`;
+    confirmTag.style.display = 'inline-flex';
+  });
+</script>
+</body>
+</html>

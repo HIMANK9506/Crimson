@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title></title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', system-ui, sans-serif; }
+  html, body {
+    margin: 0; padding: 0; background: transparent; overflow: hidden;
+    user-select: none; -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    height: 100vh;
+    padding: 8px 16px 14px;
+    display: flex; flex-direction: column-reverse; align-items: center; gap: 6px;
+  }
+  /* True Dark Obsidian + Crimson-Ruby Liquid Glass Pill (matching uploaded Crimson logo) */
+  .pill {
+    position: relative;
+    width: 310px; min-height: 38px;
+    border-radius: 9999px;
+    background: rgba(16, 12, 14, 0.72);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.48),
+      0 0 18px rgba(220, 38, 38, 0.28),
+      inset 0 1px 0 rgba(253, 186, 116, 0.32);
+    padding: 0 7px 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    -webkit-app-region: drag;
+    transition: width 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .pill.input-mode {
+    width: 380px;
+    background: rgba(24, 10, 14, 0.80);
+    border: 1.5px solid rgba(248, 113, 113, 0.68);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.55),
+      0 0 22px rgba(220, 38, 38, 0.38),
+      inset 0 1px 0 rgba(253, 186, 116, 0.40);
+  }
+  /* Glossy 3D Crimson-Ruby Orb matching uploaded Crimson logo */
+  .orb {
+    pointer-events: none;
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    width: 24px; height: 24px; border-radius: 9999px;
+    background: url('../../assets/crimson.png') center / cover no-repeat;
+    border: 1px solid rgba(253, 186, 116, 0.75);
+    box-shadow:
+      0 0 14px rgba(239, 68, 68, 0.80),
+      0 0 24px rgba(251, 146, 60, 0.42),
+      inset 0 1px 2px rgba(255, 255, 255, 0.75);
+    animation: orb-breathe 2.6s ease-in-out infinite;
+    z-index: 20;
+  }
+  @keyframes orb-breathe {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.96; }
+    50% { transform: translateX(-50%) scale(1.07); opacity: 1; }
+  }
+  .spacer { width: 28px; height: 28px; flex-shrink: 0; }
+  .center {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center;
+    padding-top: 6px; -webkit-app-region: no-drag;
+  }
+  #statusLabel {
+    font-size: 13px; font-weight: 500; color: #fff1f2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  #cmdInput {
+    display: none; width: 100%; border: 0; outline: none; background: transparent;
+    font-size: 13px; font-weight: 500; color: #fff1f2; caret-color: #fb7185;
+  }
+  #cmdInput::placeholder { color: rgba(254, 205, 211, 0.58); }
+  .pill.input-mode #statusLabel { display: none; }
+  .pill.input-mode #cmdInput { display: block; }
+  .pill.input-mode .spacer { display: none; }
+
+  .actions { display: flex; align-items: center; gap: 6px; -webkit-app-region: no-drag; flex-shrink: 0; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 9999px; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .icon-btn:hover { opacity: 0.88; }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* Crimson Stop button with warm-white square ■ */
+  #stopBtn { background: linear-gradient(135deg, #ef4444, #991b1b); color: #fff1f2; box-shadow: 0 0 10px rgba(239, 68, 68, 0.45); }
+  #stopBtn .sq { width: 9px; height: 9px; border-radius: 2px; background: #fff1f2; display: block; }
+
+  /* Subtle mic + guide buttons shown only in input mode */
+  #micBtn { display: none; background: rgba(239, 68, 68, 0.22); color: #ffe4e6; border: 1px solid rgba(253, 186, 116, 0.28); font-size: 13px; }
+  #micBtn.listening { background: #dc2626; color: #fff; box-shadow: 0 0 12px rgba(239, 68, 68, 0.75); }
+  #modeBtn {
+    display: none; height: 24px; padding: 0 8px; border-radius: 9999px;
+    border: 1px solid rgba(253, 186, 116, 0.28);
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    background: rgba(239, 68, 68, 0.20); color: #ffe4e6;
+  }
+  #modeBtn.guide { background: rgba(251, 146, 60, 0.30); color: #fed7aa; border-color: rgba(253, 186, 116, 0.55); }
+  .pill.input-mode #micBtn { display: inline-flex; }
+  .pill.input-mode #modeBtn { display: inline-block; }
+  .pill.input-mode #stopBtn { display: none; }
+
+  .caption {
+    font-size: 11px; font-weight: 500; color: rgba(255, 241, 242, 0.90);
+    background: rgba(16, 12, 14, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(239, 68, 68, 0.30);
+    border-radius: 9999px;
+    padding: 2px 9px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
+    min-height: 18px; max-width: 390px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .confirm-bar {
+    display: none; align-items: center; gap: 8px;
+    background: rgba(16, 12, 14, 0.88); color: #fff1f2;
+    backdrop-filter: blur(20px); border: 1px solid rgba(239, 68, 68, 0.48);
+    border-radius: 9999px; padding: 6px 10px 6px 12px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.42), 0 0 16px rgba(220,38,38,0.22);
+    font-size: 12px; font-weight: 500; -webkit-app-region: no-drag;
+  }
+  .confirm-bar button {
+    border: 0; border-radius: 9999px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  #allowBtn { background: #ef4444; color: #fff; }
+  #denyBtn { background: rgba(255,255,255,0.14); color: #f8fafc; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="pill" class="pill input-mode" role="region" aria-label="Skydive overlay">
+      <div class="orb" aria-hidden="true"></div>
+      <div class="spacer" aria-hidden="true"></div>
+      <div class="center">
+        <span id="statusLabel" title="Click to type a new command">Working</span>
+        <input id="cmdInput" placeholder="Ask Crimson... (Enter to run)" autofocus />
+      </div>
+      <div class="actions">
+        <button id="modeBtn" title="Toggle Act / Guide mode">Act</button>
+        <button id="micBtn" class="icon-btn" title="Voice input">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+        </button>
+        <button id="stopBtn" class="icon-btn" aria-label="Stop Skydive" title="Stop (Esc×2)">
+          <span class="sq" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="caption" class="caption">Ctrl+Space to toggle · Esc×2 to stop</div>
+
+    <div id="confirmBar" class="confirm-bar">
+      <span id="confirmMsg">Tab to confirm action</span>
+      <button id="allowBtn">Allow (Tab)</button>
+      <button id="denyBtn">Cancel</button>
+    </div>
+  </div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+  const pill = document.getElementById('pill');
+  const statusLabel = document.getElementById('statusLabel');
+  const cmdInput = document.getElementById('cmdInput');
+  const caption = document.getElementById('caption');
+  const stopBtn = document.getElementById('stopBtn');
+  const micBtn = document.getElementById('micBtn');
+  const modeBtn = document.getElementById('modeBtn');
+  const confirmBar = document.getElementById('confirmBar');
+  const confirmMsg = document.getElementById('confirmMsg');
+
+  let mode = 'act';
+  let running = false;
+
+  function setInputMode(on) {
+    pill.classList.toggle('input-mode', on);
+    if (on) {
+      setTimeout(() => cmdInput.focus(), 20);
+    }
+  }
+
+  modeBtn.onclick = () => {
+    mode = mode === 'act' ? 'guide' : 'act';
+    modeBtn.textContent = mode === 'act' ? 'Act' : 'Guide';
+    modeBtn.classList.toggle('guide', mode === 'guide');
+  };
+
+  statusLabel.onclick = () => {
+    if (!running) setInputMode(true);
+  };
+
+  function speak(text) {
+    if (!window.speechSynthesis || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.slice(0, 160));
+    u.rate = 1.08;
+    window.speechSynthesis.speak(u);
+  }
+
+  async function submit() {
+    const goal = cmdInput.value.trim();
+    if (!goal) return;
+    running = true;
+    setInputMode(false);
+    statusLabel.textContent = 'Working';
+    caption.textContent = 'Checking this action...';
+    const reply = await ipcRenderer.invoke('run-task', { goal, mode, speed: 'fast' });
+    running = false;
+    confirmBar.style.display = 'none';
+    statusLabel.textContent = reply ? reply.slice(0, 44) : 'Done';
+    caption.textContent = 'Click pill or Ctrl+Space for next task';
+    speak(reply);
+  }
+
+  cmdInput.onkeydown = (e) => {
+    if (e.key === 'Enter') submit();
+  };
+
+  stopBtn.onclick = () => {
+    running = false;
+    confirmBar.style.display = 'none';
+    window.speechSynthesis?.cancel();
+    ipcRenderer.send('stop-task');
+    setInputMode(true);
+    caption.textContent = 'Stopped';
+  };
+
+  document.getElementById('allowBtn').onclick = () => {
+    confirmBar.style.display = 'none';
+    ipcRenderer.send('confirm-response', true);
+  };
+  document.getElementById('denyBtn').onclick = () => {
+    confirmBar.style.display = 'none';
+    ipcRenderer.send('confirm-response', false);
+  };
+
+  ipcRenderer.on('focus-input', () => {
+    if (!running) setInputMode(true);
+    cmdInput.focus();
+  });
+
+  ipcRenderer.on('status', (_e, data) => {
+    if (data.state === 'working') {
+      statusLabel.textContent = 'Working';
+      caption.textContent = data.text || 'Checking this action...';
+    } else if (data.state === 'confirm') {
+      statusLabel.textContent = 'Listening';
+      caption.textContent = 'Waiting for confirmation...';
+    } else if (data.state === 'error') {
+      running = false;
+      confirmBar.style.display = 'none';
+      setInputMode(true);
+      caption.textContent = data.text;
+    } else {
+      running = false;
+      confirmBar.style.display = 'none';
+      statusLabel.textContent = data.text || 'Ready';
+    }
+  });
+
+  ipcRenderer.on('confirm-request', (_e, text) => {
+    confirmMsg.textContent = text;
+    confirmBar.style.display = 'flex';
+    speak('Press Tab to confirm: ' + text);
+  });
+
+  ipcRenderer.on('confirm-resolved', () => {
+    confirmBar.style.display = 'none';
+  });
+
+  // Real MediaRecorder + Gemini 3.6 Flash transcription (works natively in Electron without Chrome Speech API)
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+
+  micBtn.onclick = async () => {
+    if (isRecording && mediaRecorder) {
+      mediaRecorder.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+      mediaRecorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        isRecording = false;
+        micBtn.classList.remove('listening');
+        stream.getTracks().forEach((t) => t.stop());
+        if (audioChunks.length === 0) return;
+        caption.textContent = 'Transcribing...';
+        const blob = new Blob(audioChunks, { type: mimeType });
+        const buf = Buffer.from(await blob.arrayBuffer());
+        const res = await ipcRenderer.invoke('transcribe-audio', {
+          base64: buf.toString('base64'),
+          mimeType: 'audio/webm',
+        });
+        if (res && res.text) {
+          cmdInput.value = res.text;
+          submit();
+        } else {
+          caption.textContent = (res && res.error) ? res.error : 'Could not transcribe audio';
+        }
+      };
+      isRecording = true;
+      micBtn.classList.add('listening');
+      caption.textContent = 'Listening... (click mic to stop)';
+      mediaRecorder.start();
+    } catch (err) {
+      isRecording = false;
+      micBtn.classList.remove('listening');
+      caption.textContent = 'Mic blocked — allow microphone access';
+    }
+  };
+</script>
+</body>
+</html>

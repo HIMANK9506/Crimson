@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+.env
+*.log
+stitch_export/
+assets/logo_export/
