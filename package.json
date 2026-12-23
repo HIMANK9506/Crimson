@@ -2,6 +2,7 @@
   "name": "crimson",
   "productName": "Crimson",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Crimson — Windows AI desktop computer-use overlay powered by DeepSeek Harness CUA and Nemotron-VL + Gemini.",
   "main": "dist/main/index.js",
   "scripts": {
